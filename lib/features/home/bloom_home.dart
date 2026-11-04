@@ -4837,7 +4837,7 @@ class _BloomHomeState extends State<BloomHome> {
                       child: TextField(
                         controller: usernameCtrl,
                         decoration: const InputDecoration(
-                          labelText: 'Username (no email needed)',
+                          labelText: 'Username',
                           hintText: 'e.g. bloom_girl',
                           border: InputBorder.none,
                           isDense: true,
@@ -6380,4 +6380,5 @@ class _BloomHomeState extends State<BloomHome> {
         'Sunday'
       ][(w - 1) % 7];
 }
+
 
