@@ -53,9 +53,9 @@ class _BloomAuthPageState extends State<BloomAuthPage> {
   int _cycleLength = 28;
   int _periodLength = 5;
   DateTime _lastPeriodDate = DateTime.now().subtract(const Duration(days: 14));
-  int _age = 24;
-  double _heightCm = 165.0;
-  double _weightKg = 58.0;
+  int _age = 0;
+  double _heightCm = 0.0;
+  double _weightKg = 0.0;
   String _selectedAvatarId = 'coquette';
 
   // Forgot password controllers
@@ -79,8 +79,14 @@ class _BloomAuthPageState extends State<BloomAuthPage> {
     _heightCm = current.heightCm;
     _weightKg = current.weightKg;
     _selectedGoal = current.trackingGoal;
-    _cycleLength = current.usualCycleLength;
-    _periodLength = current.usualPeriodLength;
+    _cycleLength =
+        current.usualCycleLength >= 20 && current.usualCycleLength <= 45
+            ? current.usualCycleLength
+            : 28;
+    _periodLength =
+        current.usualPeriodLength >= 2 && current.usualPeriodLength <= 10
+            ? current.usualPeriodLength
+            : 5;
   }
 
   @override
@@ -998,31 +1004,31 @@ class _BloomAuthPageState extends State<BloomAuthPage> {
             Expanded(
               child: _buildNumberInput(
                 label: 'Age',
-                value: '$_age yrs',
-                onDecrement: () => setState(() => _age = (_age - 1).clamp(12, 70)),
-                onIncrement: () => setState(() => _age = (_age + 1).clamp(12, 70)),
+                value: _age > 0 ? '$_age yrs' : 'Not set',
+                onDecrement: () => setState(() => _age = ((_age > 0 ? _age : 24) - 1).clamp(12, 70)),
+                onIncrement: () => setState(() => _age = ((_age > 0 ? _age : 24) + 1).clamp(12, 70)),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: _buildNumberInput(
                 label: 'Height',
-                value: '${_heightCm.toInt()} cm',
+                value: _heightCm > 0 ? '${_heightCm.toInt()} cm' : 'Not set',
                 onDecrement: () => setState(
-                    () => _heightCm = (_heightCm - 1).clamp(100.0, 220.0)),
+                    () => _heightCm = ((_heightCm > 0 ? _heightCm : 165.0) - 1).clamp(100.0, 220.0)),
                 onIncrement: () => setState(
-                    () => _heightCm = (_heightCm + 1).clamp(100.0, 220.0)),
+                    () => _heightCm = ((_heightCm > 0 ? _heightCm : 165.0) + 1).clamp(100.0, 220.0)),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: _buildNumberInput(
                 label: 'Weight',
-                value: '${_weightKg.toInt()} kg',
+                value: _weightKg > 0 ? '${_weightKg.toInt()} kg' : 'Not set',
                 onDecrement: () => setState(
-                    () => _weightKg = (_weightKg - 1).clamp(30.0, 180.0)),
+                    () => _weightKg = ((_weightKg > 0 ? _weightKg : 58.0) - 1).clamp(30.0, 180.0)),
                 onIncrement: () => setState(
-                    () => _weightKg = (_weightKg + 1).clamp(30.0, 180.0)),
+                    () => _weightKg = ((_weightKg > 0 ? _weightKg : 58.0) + 1).clamp(30.0, 180.0)),
               ),
             ),
           ],
@@ -1137,7 +1143,9 @@ class _BloomAuthPageState extends State<BloomAuthPage> {
               _buildSummaryRow('Cycle Baseline',
                   '$_cycleLength days · $_periodLength days flow'),
               _buildSummaryRow('Personal',
-                  '$_age yrs · ${_heightCm.toInt()} cm · ${_weightKg.toInt()} kg'),
+                  (_age > 0 || _heightCm > 0 || _weightKg > 0)
+                      ? '${_age > 0 ? "$_age yrs" : "Age not set"} · ${_heightCm > 0 ? "${_heightCm.toInt()} cm" : "Height not set"} · ${_weightKg > 0 ? "${_weightKg.toInt()} kg" : "Weight not set"}'
+                      : 'Not set'),
               _buildSummaryRow(
                   'Auth & Security', '🔥 Firebase Ready · 4-Digit Password'),
             ],

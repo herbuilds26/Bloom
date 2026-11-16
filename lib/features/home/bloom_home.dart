@@ -4447,7 +4447,7 @@ class _BloomHomeState extends State<BloomHome> {
                 child: GirlyPopAvatar(
                   avatarId: userAvatarId,
                   size: 58,
-                  showEditBadge: true,
+                  showEditBadge: false,
                 ),
               ),
               const SizedBox(width: 14),
@@ -4962,16 +4962,37 @@ class _BloomHomeState extends State<BloomHome> {
                     style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: BloomTheme.plum),
                   ),
                   const SizedBox(height: 6),
-                  TextField(
-                    controller: ageCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: BloomTheme.ivory,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-                      hintText: 'e.g. 24',
-                      suffixText: 'years',
-                    ),
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 90,
+                        child: TextField(
+                          controller: ageCtrl,
+                          keyboardType: TextInputType.number,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: BloomTheme.plum,
+                          ),
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: BloomTheme.ivory,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                            hintText: 'e.g. 24',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'years',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: BloomTheme.plum,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 14),
                   Row(
@@ -4985,19 +5006,40 @@ class _BloomHomeState extends State<BloomHome> {
                               style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: BloomTheme.plum),
                             ),
                             const SizedBox(height: 6),
-                            TextField(
-                              controller: heightCtrl,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: BloomTheme.ivory,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: BorderSide.none,
+                            Row(
+                              children: [
+                                SizedBox(
+                                  width: 90,
+                                  child: TextField(
+                                    controller: heightCtrl,
+                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: BloomTheme.plum,
+                                    ),
+                                    decoration: InputDecoration(
+                                      filled: true,
+                                      fillColor: BloomTheme.ivory,
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                        borderSide: BorderSide.none,
+                                      ),
+                                      hintText: 'e.g. 165',
+                                    ),
+                                  ),
                                 ),
-                                hintText: 'e.g. 165',
-                                suffixText: 'cm',
-                              ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'cm',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: BloomTheme.plum,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -5012,19 +5054,40 @@ class _BloomHomeState extends State<BloomHome> {
                               style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: BloomTheme.plum),
                             ),
                             const SizedBox(height: 6),
-                            TextField(
-                              controller: weightCtrl,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: BloomTheme.ivory,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: BorderSide.none,
+                            Row(
+                              children: [
+                                SizedBox(
+                                  width: 90,
+                                  child: TextField(
+                                    controller: weightCtrl,
+                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: BloomTheme.plum,
+                                    ),
+                                    decoration: InputDecoration(
+                                      filled: true,
+                                      fillColor: BloomTheme.ivory,
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                        borderSide: BorderSide.none,
+                                      ),
+                                      hintText: 'e.g. 58',
+                                    ),
+                                  ),
                                 ),
-                                hintText: 'e.g. 58',
-                                suffixText: 'kg',
-                              ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'kg',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                    color: BloomTheme.plum,
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
@@ -5713,7 +5776,6 @@ class _BloomHomeState extends State<BloomHome> {
   void _openAppLock() {
     var tempLock = appLockActive;
     var tempPin = appLockPin;
-    var tempHide = hideAppSwitcher;
 
     showModalBottomSheet<void>(
       context: context,
@@ -5808,21 +5870,12 @@ class _BloomHomeState extends State<BloomHome> {
                       ],
                     ),
                   ),
-                const Divider(),
-                SwitchListTile(
-                  title: Text('Hide in App Switcher', style: TextStyle(fontWeight: FontWeight.w600, color: BloomTheme.plum)),
-                  subtitle: const Text('Blurs cycle details in multitasking view'),
-                  value: tempHide,
-                  activeThumbColor: BloomTheme.raspberry,
-                  onChanged: (val) => update(() => tempHide = val),
-                ),
                 const SizedBox(height: 18),
                 FilledButton(
                   onPressed: () {
                     setState(() {
                       appLockActive = tempLock;
                       appLockPin = tempPin;
-                      hideAppSwitcher = tempHide;
                     });
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(

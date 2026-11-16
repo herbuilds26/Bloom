@@ -38,12 +38,12 @@ class UserProfile {
         name: 'Bloom User',
         email: 'bloom_user@bloom.app',
         avatarId: 'coquette',
-        age: 24,
-        heightCm: 165.0,
-        weightKg: 58.0,
+        age: 0,
+        heightCm: 0.0,
+        weightKg: 0.0,
         trackingGoal: 'Track menstrual cycle',
-        usualCycleLength: 28,
-        usualPeriodLength: 5,
+        usualCycleLength: 0,
+        usualPeriodLength: 0,
         memberSince: DateTime(2026, 1, 1),
         isLoggedIn: isLoggedIn,
       );
@@ -103,15 +103,15 @@ class UserProfile {
       name: map['name'] as String? ?? 'Bloom User',
       email: rawEmail,
       avatarId: map['avatarId'] as String? ?? 'coquette',
-      age: (map['age'] as num?)?.toInt() ?? 24,
-      heightCm: (map['heightCm'] as num?)?.toDouble() ?? 165.0,
-      weightKg: (map['weightKg'] as num?)?.toDouble() ?? 58.0,
+      age: (map['age'] as num?)?.toInt() ?? 0,
+      heightCm: (map['heightCm'] as num?)?.toDouble() ?? 0.0,
+      weightKg: (map['weightKg'] as num?)?.toDouble() ?? 0.0,
       trackingGoal:
           map['trackingGoal'] as String? ?? 'Track menstrual cycle',
       usualCycleLength:
-          (map['usualCycleLength'] as num?)?.toInt() ?? 28,
+          (map['usualCycleLength'] as num?)?.toInt() ?? 0,
       usualPeriodLength:
-          (map['usualPeriodLength'] as num?)?.toInt() ?? 5,
+          (map['usualPeriodLength'] as num?)?.toInt() ?? 0,
       memberSince: DateTime.tryParse(map['memberSince'] as String? ?? '') ??
           DateTime(2026, 1, 1),
       isLoggedIn: map['isLoggedIn'] as bool? ?? false,
