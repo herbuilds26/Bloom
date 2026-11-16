@@ -165,7 +165,7 @@ class _BloomHomeState extends State<BloomHome> {
 
   void _initAssistantChat() {
     _assistantMessages.add(_AssistantMessage(
-      text: "Hi! 🌸 I'm Bloom, your personal cycle & health assistant. Ask me anything about your cycle, next period date, symptoms, cramps, fertile window, late periods, or personal care! Type any question below and tap send.",
+      text: "Hi there! 🌸 I'm Bloom, your personal cycle & health assistant. Feel free to ask me anything you're wondering about, like when your next period might be, easy ways to soothe cramps, your fertile days, or how your moods connect with your cycle. I'm right here with you!",
       isUser: false,
       time: DateTime.now(),
     ));
@@ -3548,7 +3548,7 @@ class _BloomHomeState extends State<BloomHome> {
   }
 
   Widget _cycleHistoryCard() {
-    final starts = periods.keys.toList()..sort();
+    final starts = _periodStartDates;
     final points = <CycleLengthPoint>[];
     for (var i = 1; i < starts.length; i++) {
       final gap = starts[i].difference(starts[i - 1]).inDays;
@@ -3909,23 +3909,22 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('period date')) {
       final nextP = estimate.nextPeriod;
       if (nextP == null) {
-        return "Based on your logged data, I need at least one period start date to calculate your cycle! 🌸\n\n"
-            "Tap 'Log period' or go to the Calendar to record when your last period started, and I'll immediately calculate your next period date and fertile days for you.";
+        return "Based on your logged data, I just need at least one period start date to calculate your cycle! 🌸\n\n"
+            "You can tap 'Log period' or head to the Calendar to record when your last period started, and I will immediately figure out your next period date and fertile days for you.";
       }
       final diff = nextP.difference(todayKey).inDays;
       final formattedDate = '${_monthName(nextP.month)} ${nextP.day}, ${nextP.year}';
       if (diff == 0) {
-        return "🌸 Your period is predicted to start **today** ($formattedDate)!\n\n"
-            "Make sure you have your supplies ready (pads, tampons, or menstrual cup). Once your bleeding begins, be sure to tap 'Log period' on Home or Calendar so your cycle stays accurately calibrated!";
+        return "🌸 Your period is predicted to start today ($formattedDate)!\n\n"
+            "Make sure you have your supplies ready, like pads, tampons, or a menstrual cup. Once your bleeding begins, be sure to tap 'Log period' on Home or Calendar so your cycle stays accurately calibrated!";
       } else if (diff > 0) {
-        return "🌸 Based on your tracked cycles, your next period is expected on **$formattedDate** (in **$diff day${diff == 1 ? '' : 's'}**).\n\n"
-            "• Current status: Cycle Day ${estimate.cycleDay ?? '--'} (${_phaseLabel(estimate)})\n"
-            "• Usual cycle duration: ${estimate.cycleLength ?? usualCycleLength} days\n\n"
-            "Remember that natural human cycles can shift by 2–4 days from month to month due to stress, travel, or sleep, which is completely healthy!";
+        final dayStr = estimate.cycleDay != null ? "You are currently on Day ${estimate.cycleDay} (${_phaseLabel(estimate)})." : "";
+        return "🌸 Based on what you have logged, your next period is expected around $formattedDate, which is in about $diff day${diff == 1 ? '' : 's'}. $dayStr Your typical cycle runs about ${estimate.cycleLength ?? usualCycleLength} days.\n\n"
+            "It is completely normal for natural cycles to shift by 2 to 4 days from month to month with travel, stress, or changes in sleep, so please do not worry!";
       } else {
         final lateDays = diff.abs();
-        return "🌸 Your period was expected on **$formattedDate** ($lateDays day${lateDays == 1 ? '' : 's'} ago).\n\n"
-            "Variations of 2–7 days happen frequently due to stress, travel, illness, or hormonal shifts. If there is a chance of pregnancy, testing with morning urine will give you peace of mind 💕";
+        return "🌸 Your period was expected on $formattedDate, about $lateDays day${lateDays == 1 ? '' : 's'} ago.\n\n"
+            "Variations of 2 to 7 days happen frequently due to stress, travel, illness, or slight hormonal shifts. If there is a chance of pregnancy, testing with morning urine will give you peace of mind 💕";
       }
     }
 
@@ -3939,27 +3938,23 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('where am i in my cycle')) {
       final day = estimate.cycleDay;
       if (day == null) {
-        return "You haven't logged a recent period start date yet! Tap 'Log period' to see your exact cycle day and phase breakdown.";
+        return "You have not logged a recent period start date yet! Tap 'Log period' to see your exact cycle day and phase breakdown.";
       }
       String phaseDetails;
       if (day <= 5) {
-        phaseDetails = "• Phase: **Menstrual Phase** 🩸\n"
-            "• Hormones: Estrogen and progesterone are at their lowest baseline.\n"
-            "• What your body needs: Rest, iron-rich meals (spinach, lentils), warm tea, and gentle walking.";
+        phaseDetails = "You are in your Menstrual Phase 🩸\n\n"
+            "Estrogen and progesterone are at their lower baseline right now. Your body naturally appreciates rest, warm chamomile or ginger tea, iron-rich meals like spinach and lentils, and gentle walks.";
       } else if (day <= 11) {
-        phaseDetails = "• Phase: **Follicular Phase** 🌱\n"
-            "• Hormones: Follicle-Stimulating Hormone (FSH) and estrogen are steadily rising.\n"
-            "• What your body needs: High energy! Great time for strength training, creative projects, and learning.";
+        phaseDetails = "You are in your Follicular Phase 🌱\n\n"
+            "Estrogen is steadily rising, which usually brings an uplifting boost in energy. It is a wonderful time for workouts, creative ideas, and starting new projects!";
       } else if (day <= 16) {
-        phaseDetails = "• Phase: **Ovulatory Phase** ✨\n"
-            "• Hormones: Estrogen peaks and Luteinizing Hormone (LH) surges to release an egg.\n"
-            "• What your body needs: Peak confidence, high stamina, and highest fertility window.";
+        phaseDetails = "You are in your Ovulatory Phase ✨\n\n"
+            "Estrogen peaks around now as an egg is released. You might feel more outgoing, vibrant, and energetic, and this is your peak fertility window.";
       } else {
-        phaseDetails = "• Phase: **Luteal Phase** 🍂\n"
-            "• Hormones: Progesterone rises to support the uterine lining, then drops before menstruation.\n"
-            "• What your body needs: Slower workouts (pilates, walking), complex carbs for serotonin, magnesium, and extra sleep.";
+        phaseDetails = "You are in your Luteal Phase 🍂\n\n"
+            "Progesterone has risen to support your body before your next cycle. It is natural to feel like slowing down a bit, enjoying cozy routines, eating balanced meals with complex carbs, and getting a little extra sleep.";
       }
-      return "🌸 Today you are on **Day $day** of your ${estimate.cycleLength ?? usualCycleLength}-day cycle.\n\n"
+      return "🌸 Today you are on Day $day of your ${estimate.cycleLength ?? usualCycleLength}-day cycle.\n\n"
           "$phaseDetails";
     }
 
@@ -3976,15 +3971,11 @@ class _BloomHomeState extends State<BloomHome> {
       }
       if (day >= 11 && day <= 16) {
         final isPeak = day == 14;
-        return "⚠️ **High Chance of Pregnancy Today!**\n\n"
-            "You are currently on **Day $day**, right within your **${isPeak ? 'PEAK OVULATION DAY' : 'Fertile Window'}** ✨\n\n"
-            "• Why: Sperm can survive up to 5 days inside fertile cervical mucus, and an egg lives for 12–24 hours after release.\n"
-            "• If trying to conceive: Today is an ideal day for intercourse.\n"
-            "• If preventing pregnancy: Use barrier protection or abstain, as fertility is at its monthly peak.";
+        return "✨ You are currently on Day $day, right within your ${isPeak ? 'peak ovulation day' : 'fertile window'}!\n\n"
+            "Sperm can survive up to 5 days inside fertile cervical fluid, while an egg lives for 12 to 24 hours after release. If you are trying to conceive, these are your most fertile days. If you are avoiding pregnancy, be sure to use reliable barrier protection!";
       } else {
-        return "🌸 **Low Chance of Pregnancy Today**\n\n"
-            "You are on **Day $day** (${_phaseLabel(estimate)}), outside the estimated fertile window.\n\n"
-            "💡 Important: While pregnancy probability is lower outside Days 11–16, calendar tracking alone is an estimate. Always use reliable contraception if you are actively avoiding pregnancy.";
+        return "🌸 You are on Day $day (${_phaseLabel(estimate)}), which is outside your estimated fertile window.\n\n"
+            "The probability of conception is lower today. Keep in mind that natural cycles can shift a bit from month to month, so always use protection if you are actively avoiding pregnancy.";
       }
     }
 
@@ -3994,14 +3985,9 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('my ovulation') ||
         q.contains('fertile window')) {
       final day = estimate.cycleDay;
-      return "✨ **Your Ovulation & Fertile Window**\n\n"
-          "• In a typical cycle, ovulation occurs roughly 14 days before your next period.\n"
-          "• Current Cycle Day: ${day != null ? 'Day $day' : 'Not tracked yet'}\n"
-          "• Estimated Fertile Days: Days 11 to 16 of your cycle (Peak around Day 14).\n\n"
-          "Key signs to watch for:\n"
-          "1. Clear, slippery 'raw egg-white' cervical discharge.\n"
-          "2. Mild lower abdominal twinge (mittelschmerz).\n"
-          "3. Higher energy and increased libido.";
+      final dayStr = day != null ? "Today you are on Day $day." : "";
+      return "✨ In a typical cycle, ovulation happens about 14 days before your next period, usually between Days 11 and 16. $dayStr\n\n"
+          "Key signs that ovulation is near include clear, stretchy cervical fluid that looks like raw egg whites, a little burst of extra energy, and occasionally a brief, mild twinge in your lower abdomen.";
     }
 
     // E. What did I log today? / My symptoms today
@@ -4018,15 +4004,33 @@ class _BloomHomeState extends State<BloomHome> {
       final todayCare = selfCareLogs[todayKey] ?? <String>{};
       final isLoggedPeriod = periods.containsKey(todayKey);
 
-      final buffer = StringBuffer("📋 **Your Logs for Today** (${_monthName(todayKey.month)} ${todayKey.day}):\n\n");
-      buffer.writeln("• Period flow: ${isLoggedPeriod ? '🩸 Logged as Period Day' : 'No period logged'}");
-      buffer.writeln("• Mood: ${todayMood ?? 'None logged yet'}");
-      buffer.writeln("• Symptoms: ${todaySymp.isNotEmpty ? todaySymp.join(', ') : 'None logged'}");
-      buffer.writeln("• Cervical fluid: ${todayDis.isNotEmpty ? todayDis.join(', ') : 'None logged'}");
-      buffer.writeln("• Sleep: ${todaySlp.isNotEmpty ? todaySlp.join(', ') : 'Not recorded'}");
-      buffer.writeln("• Self-care: ${todayCare.isNotEmpty ? todayCare.join(', ') : 'Not recorded'}\n");
-      buffer.writeln("You can tap the '+' button on the Home screen anytime to update your entry!");
-      return buffer.toString();
+      final parts = <String>[];
+      if (isLoggedPeriod) {
+        parts.add("Period bleeding recorded 🩸");
+      }
+      if (todayMood != null && todayMood.isNotEmpty) {
+        parts.add("Mood: $todayMood");
+      }
+      if (todaySymp.isNotEmpty) {
+        parts.add("Symptoms: ${todaySymp.join(', ')}");
+      }
+      if (todayDis.isNotEmpty) {
+        parts.add("Cervical fluid: ${todayDis.join(', ')}");
+      }
+      if (todaySlp.isNotEmpty) {
+        parts.add("Sleep notes: ${todaySlp.join(', ')}");
+      }
+      if (todayCare.isNotEmpty) {
+        parts.add("Self-care: ${todayCare.join(', ')}");
+      }
+
+      if (parts.isEmpty) {
+        return "You have not logged any symptoms or moods yet for today (${_monthName(todayKey.month)} ${todayKey.day}). You can tap the '+' button on the Home screen anytime to record how you are feeling!";
+      }
+
+      return "Here is what you have recorded for today (${_monthName(todayKey.month)} ${todayKey.day}):\n\n"
+          "${parts.join('\n')}\n\n"
+          "You can tap the '+' button on Home anytime to add more notes or update how you are feeling!";
     }
 
     // F. User Profile info
@@ -4036,20 +4040,12 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('my age') ||
         q.contains('my height') ||
         q.contains('my weight')) {
-      final ageStr = userAge > 0 ? '$userAge years' : 'Not set yet';
-      final heightStr = userHeightCm > 0 ? '${userHeightCm.toInt()} cm' : 'Not set yet';
-      final weightStr = userWeightKg > 0 ? '${userWeightKg.toInt()} kg' : 'Not set yet';
-      final cycleStr = isCycleConfigured ? '$usualCycleLength days' : 'Not calibrated yet';
-      final periodStr = isCycleConfigured ? '$usualPeriodLength days' : 'Not calibrated yet';
-      return "👤 **Your Personal Profile**:\n\n"
-          "• Name: ${userName.isNotEmpty ? userName : 'Bloom User'}\n"
-          "• Age: $ageStr\n"
-          "• Height: $heightStr\n"
-          "• Weight: $weightStr\n"
-          "• Tracking Goal: $cycleGoal\n"
-          "• Usual Cycle Length: $cycleStr\n"
-          "• Usual Period Duration: $periodStr\n\n"
-          "You can update any of these anytime in your Profile tab under 'Personal information'!";
+      final ageStr = userAge > 0 ? '$userAge years old' : 'not entered yet';
+      final heightStr = userHeightCm > 0 ? '${userHeightCm.toInt()} cm' : 'not entered yet';
+      final weightStr = userWeightKg > 0 ? '${userWeightKg.toInt()} kg' : 'not entered yet';
+      final nameStr = userName.isNotEmpty ? userName : 'friend';
+      return "Here is your profile information, $nameStr! You are $ageStr, your height is $heightStr, and your weight is $weightStr. Your tracking goal is $cycleGoal, and your cycle is calibrated at $usualCycleLength days with a $usualPeriodLength-day period.\n\n"
+          "You can update any of these details anytime in your Profile tab under Personal information.";
     }
 
     // G. Cycle length / History
@@ -4058,10 +4054,7 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('usual cycle') ||
         q.contains('cycle history')) {
       final recordedCount = periods.keys.map(CycleCalculator.day).toSet().length;
-      return "📊 **Your Cycle Details**:\n\n"
-          "• Current cycle estimate: ${estimate.cycleLength ?? usualCycleLength} days\n"
-          "• Usual period length: $usualPeriodLength days\n"
-          "• Total period days recorded: $recordedCount\n\n"
+      return "Based on your records, your current cycle duration is estimated at ${estimate.cycleLength ?? usualCycleLength} days, with your period typically lasting about $usualPeriodLength days. You have recorded $recordedCount period day${recordedCount == 1 ? '' : 's'} so far.\n\n"
           "A healthy cycle typically ranges from 21 to 35 days. As you log more months, your prediction accuracy gets even sharper!";
     }
 
@@ -4079,13 +4072,15 @@ class _BloomHomeState extends State<BloomHome> {
         q == 'yo' ||
         q == 'sup') {
       final day = estimate.cycleDay;
-      final ctx = day != null ? "You're on Day $day (${_phaseLabel(estimate)}) today. " : "";
-      return "Hello $userName! 🌸 How are you feeling today? $ctx\n\n"
-          "You can ask me anything—whether you're wondering about your next period, experiencing cramps, feeling moody, curious about discharge, or looking for wellness tips. How can I help you right now?";
+      final ctx = day != null ? "You are on Day $day (${_phaseLabel(estimate)}) today. " : "";
+      final nameStr = userName.isNotEmpty ? userName : "there";
+      return "Hello $nameStr! 🌸 How are you feeling today? $ctx\n\n"
+          "Whether you are wondering about your next period, experiencing cramps, noticing mood shifts, or just looking for gentle wellness tips, I am right here for you. How can I help you today?";
     }
 
     if (q.contains('how are you')) {
-      return "I'm doing wonderfully, thank you for asking $userName! 🌸 I'm always here and ready to support you through every phase of your cycle. How are you feeling today?";
+      final nameStr = userName.isNotEmpty ? " $userName" : "";
+      return "I'm doing wonderfully, thank you for asking$nameStr! 🌸 I'm always here and ready to support you through every phase of your cycle. How are you feeling today?";
     }
 
     if (q.contains('who are you') ||
@@ -4093,19 +4088,13 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('what can you do') ||
         q.contains('your name') ||
         q == 'help') {
-      return "I'm **Bloom**, your personalized cycle, fertility, and wellness companion! 🌸\n\n"
-          "Here is what I can help you with:\n"
-          "• 📅 Predict your next period, ovulation, and fertile windows\n"
-          "• 🩸 Soothe menstrual cramps, headaches, bloating, and fatigue\n"
-          "• 💧 Explain vaginal discharge and cervical mucus changes\n"
-          "• 🧠 Support you through PMS, mood swings, and PMDD\n"
-          "• 🏃‍♀️ Guide you through cycle-syncing workouts and nutrition\n"
-          "• 💊 Answer questions about birth control, pregnancy tests, and intimacy\n\n"
-          "Just type whatever is on your mind into the box below!";
+      return "I'm Bloom, your personal cycle and wellness companion! 🌸\n\n"
+          "I can help you predict your next period, soothe cramps and headaches, understand discharge changes, navigate mood swings, try cycle-syncing workouts and food, or answer questions about intimacy and wellness. Feel free to type whatever is on your mind!";
     }
 
     if (q.contains('thank') || q.contains('thx') || q.contains('love you') || q.contains('appreciate')) {
-      return "You are so very welcome, $userName! 💕 I'm always right here whenever you need advice, reassurance, or a gentle wellness check. Take good care of yourself today!";
+      final nameStr = userName.isNotEmpty ? " $userName" : "";
+      return "You are so very welcome$nameStr! 💕 I'm always right here whenever you need advice, reassurance, or a gentle wellness check. Take good care of yourself today!";
     }
 
     if (q.contains('talk to you') ||
@@ -4114,7 +4103,8 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('can we chat') ||
         q.contains('real person') ||
         q.contains('talk anything')) {
-      return "Yes, absolutely $userName! 💕 You can talk to me and ask me ANY question you have about your body, cycle, symptoms, moods, or sexual health. You are never limited to the suggestions above—just type your question into the chat box below and tap send!";
+      final nameStr = userName.isNotEmpty ? " $userName" : "";
+      return "Yes, absolutely$nameStr! 💕 You can talk to me and ask me any question you have about your body, your cycle, cramps, moods, or intimate health. You are never limited to preset topics, so just type whatever is on your mind!";
     }
 
     // ==========================================
@@ -4127,14 +4117,9 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('head hurt') ||
         q.contains('temple') ||
         q.contains('head throbbing')) {
-      return "Hormonal headaches and menstrual migraines are very common! 🤕💕\n\n"
-          "• Why it happens: A steep drop in estrogen right before your period triggers blood vessels around the brain to constrict and dilate, causing throbbing.\n\n"
-          "How to find relief:\n"
-          "1. 💧 Hydrate with Electrolytes: Dehydration dramatically amplifies hormonal headaches.\n"
-          "2. 🌿 Peppermint Oil: Dab a drop of diluted peppermint oil across your temples and nape of the neck.\n"
-          "3. 🧊 Cold Compress: Apply an ice pack across your forehead or the back of your neck for 15 minutes.\n"
-          "4. 💊 Magnesium & B2: Magnesium glycinate (400mg) helps stabilize neurovascular spasming.\n"
-          "5. 🛌 Rest in a Dark Room: Limit bright screens and loud noises until the peak subsides.";
+      return "Hormonal headaches and menstrual migraines can be really exhausting! 🤕💕\n\n"
+          "They usually happen because estrogen drops quickly right before your period, which causes blood vessels to constrict and dilate.\n\n"
+          "To find some relief, make sure you sip plenty of water with electrolytes, since dehydration makes headaches worse. A cool compress on your forehead or the back of your neck for 15 minutes helps calm the throbbing, and resting in a dim, quiet room gives your senses a break. Gently dabbing a drop of peppermint oil across your temples can also soothe the tension.";
     }
 
     // Cramps and Pelvic Pain
@@ -4148,23 +4133,16 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('belly hurt') ||
         q.contains('stomach cramp') ||
         q.contains('uterus')) {
-      return "I'm so sorry you're dealing with cramps! 💕 Here are gentle, proven ways to soothe the ache:\n\n"
-          "🔥 Heat Therapy: Place a heating pad or hot water bottle across your lower pelvis for 15–20 minutes. Heat dilates uterine blood vessels and relaxes muscle contractions as effectively as mild pain relievers.\n\n"
-          "🍵 Chamomile or Ginger Tea: Chamomile contains glycine, which calms nerve spasms, and ginger inhibits inflammatory prostaglandins.\n\n"
-          "🧘 Gentle Movement: Try 'Child’s Pose' and gentle 'Cat-Cow' stretches to decompress your lumbar spine and pelvic floor.\n\n"
-          "🍫 Magnesium & Hydration: Dark chocolate, pumpkin seeds, and plenty of warm water help prevent muscular cramping.\n\n"
-          "⚠️ If cramps are sudden, debilitating, or don't ease with rest, please check in with a doctor.";
+      return "I'm so sorry you're dealing with cramps right now! 💕 Here are some gentle, proven ways to soothe the ache:\n\n"
+          "Heat Therapy: A warm heating pad or hot water bottle across your lower tummy for 15 to 20 minutes relaxes uterine muscles effectively. Warm chamomile or ginger tea helps ease muscle contractions from within.\n\n"
+          "Gentle movement like Child's Pose and Cat-Cow stretches decompress your lower back and pelvic floor, while snacking on dark chocolate gives you a natural boost of magnesium. If cramps ever feel sudden, debilitating, or don't ease with rest, please check in with a doctor.";
     }
 
     // Lower Back Pain
     if (q.contains('back pain') || q.contains('back ache') || q.contains('lower back') || q.contains('spine')) {
       return "Lower back ache is a classic period symptom! 🧘‍♀️\n\n"
-          "• Why it happens: The uterine muscles contract via prostaglandins, and the pelvic nerves share pathways with your lumbar spine and sacrum, referring pain to your lower back.\n\n"
-          "Ways to soothe it:\n"
-          "1. 🛌 Pillow Between Knees: Sleep on your side with a pillow between your knees to align your hips and decompress your lower spine.\n"
-          "2. 🔥 Lower Back Heat Wrap: A heating pad applied to the sacrum relaxes deep pelvic muscles.\n"
-          "3. 🐈 Gentle Stretches: 'Cat-Cow' and 'Knee-to-Chest' stretches gently release lower back tension.\n"
-          "4. 🚫 Avoid high heels and heavy lifting while your joints are lax from relaxin and prostaglandins.";
+          "Uterine contractions share nerve pathways with your lumbar spine and sacrum, which often refers pain into your lower back.\n\n"
+          "Sleeping on your side with a small pillow between your knees helps align your hips and decompress your lower spine. Applying a warm heating pad to your lower back and trying gentle knee-to-chest stretches will also release that deep muscular tension.";
     }
 
     // Nausea, Vomiting, Period Flu
@@ -4174,13 +4152,9 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('sick to my stomach') ||
         q.contains('period flu') ||
         q.contains('upset stomach')) {
-      return "Feeling nauseous or having the 'period flu' can be so exhausting! 🍵\n\n"
-          "• Why it happens: Prostaglandins released to shed the uterine lining can enter the bloodstream and trigger muscle contractions in your stomach and intestines.\n\n"
-          "Comfort tips:\n"
-          "• 🫖 Fresh Ginger or Peppermint Tea: Ginger is clinically proven to reduce nausea and soothe gastric motility.\n"
-          "• 🍞 Bland Foods (BRAT Diet): Nibble on bananas, rice, applesauce, or crackers in small amounts.\n"
-          "• 🧊 Cold Water Sips: Sip ice water slowly rather than gulping.\n"
-          "• 💡 Note: If you also missed your period and have morning nausea, consider taking a home pregnancy test.";
+      return "Feeling nauseous or having the 'period flu' can be so draining! 🍵\n\n"
+          "Prostaglandins released to shed the uterine lining can enter your bloodstream and temporarily trigger stomach and intestinal contractions.\n\n"
+          "Sip warm fresh ginger or peppermint tea slowly, and stick to gentle, bland foods like bananas, rice, applesauce, or crackers in small amounts until your stomach settles. If you also missed your period and have morning nausea, testing with a home pregnancy test will give you peace of mind.";
     }
 
     // Sore Breasts & Chest Tenderness
@@ -4189,13 +4163,8 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('nipple') ||
         q.contains('tender chest') ||
         q.contains('swollen breast')) {
-      return "Breast tenderness (cyclical mastalgia) is a very common hormonal symptom! 🌸\n\n"
-          "• Why it happens: After ovulation in your luteal phase, progesterone and estrogen cause the milk ducts and lobules to swell and retain fluid.\n\n"
-          "How to get comfortable:\n"
-          "• 👙 Soft, Supportive Bra: Switch to a wire-free bralette or sports bra with good support, even while sleeping.\n"
-          "• ☕ Limit Caffeine & Sodium: Caffeine can heighten breast cyst sensitivity, and salt increases fluid retention.\n"
-          "• 🧊 Cold or Warm Compress: 10 minutes of gentle heat or a cool pack can reduce throbbing tenderness.\n"
-          "• 🌼 Tenderness usually resolves within 1–2 days after your period bleeding starts.";
+      return "Breast tenderness is a very common hormonal symptom after ovulation! 🌸\n\n"
+          "Progesterone and estrogen cause natural fluid retention in breast tissue during your luteal phase. Switching to a soft, wire-free bralette gives gentle support without pinching. Cutting back on salty snacks and caffeine for a couple of days can also reduce the swelling, which typically goes away within 1 or 2 days after your period starts.";
     }
 
     // Acne, Breakouts & Skin Care
@@ -4205,13 +4174,8 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('skin') ||
         q.contains('blackhead') ||
         q.contains('cystic')) {
-      return "Hormonal breakouts along the jawline and chin are closely tied to cycle shifts! ✨\n\n"
-          "• Why it happens: In the week leading up to your period, estrogen drops while progesterone and androgens rise, increasing sebum (oil) production and clogging pores.\n\n"
-          "Skin-saving routine:\n"
-          "• 🧴 Salicylic Acid (BHA): Penetrates oil to keep pores clear without stripping the skin barrier.\n"
-          "• 🚫 Hands Off: Never squeeze hormonal cystic bumps—they sit deep under the skin and squeezing causes scarring.\n"
-          "• 🧼 Clean Pillowcases & Screen: Change your pillowcase frequently and sanitize your phone.\n"
-          "• 🥗 Zinc & Green Tea: Zinc and antioxidants reduce inflammatory skin responses.";
+      return "Hormonal breakouts along the chin and jawline are closely tied to your cycle shifts! ✨\n\n"
+          "In the week leading up to your period, estrogen drops while progesterone increases oil production in your pores. Keep your skincare gentle, avoid picking or squeezing blemishes, change your pillowcase, and try a gentle salicylic acid cleanser to keep pores clear.";
     }
 
     // Heavy Bleeding & Blood Clots
@@ -4222,12 +4186,7 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('soaking pad') ||
         q.contains('menorrhagia')) {
       return "Here is important information about menstrual flow and blood clots: 🩸\n\n"
-          "• Normal Clots: Small clots (smaller than a quarter/coin) that are dark red are common, especially on heavy flow days when anticoagulants in your uterus can't keep up.\n\n"
-          "⚠️ When to contact a doctor:\n"
-          "1. Passing blood clots larger than a golf ball.\n"
-          "2. Soaking through 1 or more pads/tampons every hour for 2+ consecutive hours.\n"
-          "3. Feeling dizzy, lightheaded, or unusually short of breath.\n\n"
-          "• Replenish Iron: Heavy bleeding drains iron stores. Eat dark leafy greens, beans, pumpkin seeds, or speak with your doctor about an iron supplement.";
+          "Small dark clots, especially on your heaviest days, are common because natural anticoagulants in your uterus cannot always keep pace. But if you are soaking through a pad or tampon every hour for two or more hours, or passing clots larger than a coin, it is always wise to check in with a doctor. Be sure to eat iron-rich foods like leafy greens and lentils to replenish your stores!";
     }
 
     // Light Period, Spotting, Implantation Bleeding
@@ -4239,11 +4198,7 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('pink blood') ||
         q.contains('black blood')) {
       return "Curious about lighter bleeding or unusual color? Here is what it means: 🌸\n\n"
-          "• Brown or Dark Blood: Blood that has oxidized because it took longer to leave the uterus. Very common at the beginning or tail end of your period.\n"
-          "• Implantation Bleeding vs Period:\n"
-          "  - Implantation: Very light pink or brown spotting lasting 1–2 days without clots, occurring 6–12 days after conception.\n"
-          "  - Period: Progresses to a heavier, redder flow with cramps over 3–7 days.\n"
-          "• Causes of Light Periods: Stress, low body fat, intense endurance training, thyroid shifts, or hormonal birth control (pills/IUDs).";
+          "Brown or dark blood is simply blood that oxidized because it took longer to leave the uterus, which is very typical at the beginning or end of your period. Light spotting can also happen around ovulation, or from stress, travel, or birth control. If there is a possibility of pregnancy, very light pink or brown spotting 6 to 12 days after conception can sometimes be implantation spotting.";
     }
 
     // Late or Delayed Period
@@ -4253,21 +4208,12 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('not coming') ||
         q.contains('where is my period')) {
       return "Having a late period can definitely feel stressful, but variations are very normal! 🌸\n\n"
-          "Common reasons your period might be delayed:\n"
-          "1. 🧠 Stress & Cortisol: High stress can delay ovulation. Since the luteal phase is typically a fixed 12–16 days, delayed ovulation pushes your period back.\n"
-          "2. ✈️ Travel & Routine Changes: Jet lag, time zone shifts, illness, or sleep disruption can affect your pituitary cycle signals.\n"
-          "3. 🥗 Nutrition & Intense Workouts: Sudden shifts in caloric intake or heavy training can temporarily postpone menstruation.\n"
-          "4. 📊 Natural Variability: Cycles naturally vary by 2–4 days from month to month without any issue.\n\n"
-          "👶 Pregnancy Testing: If there's a chance of pregnancy, testing with first-morning urine 5–7 days after your expected period date yields the most accurate result.";
+          "Stress, travel, sleep disruption, illness, or changes in workouts can easily delay ovulation, which pushes your period back by several days. Cycles also naturally vary by 2 to 4 days from month to month. If you are sexually active and there is a chance of pregnancy, testing with first morning urine will give you an accurate and reassuring answer 💕";
     }
 
     // Early Period
     if (q.contains('early') || q.contains('came early') || q.contains('started early') || q.contains('too soon')) {
-      return "Did your period arrive earlier than expected? Here is why that happens: 🩸\n\n"
-          "1. Shorter Follicular Phase: High stress or hormonal fluctuations can trigger earlier ovulation, shortening the overall cycle.\n"
-          "2. Anovulatory Cycle: If an egg wasn't released, the uterine lining sheds prematurely without the normal luteal phase.\n"
-          "3. Emergency Contraception (Plan B): Often causes bleeding a few days to a week earlier than normal.\n"
-          "4. Mid-Cycle Spotting: Light spotting during ovulation (Day 12–16) can sometimes be mistaken for an early period.";
+      return "If your period arrived earlier than expected, hormonal shifts or stress can sometimes cause earlier ovulation. Mid-cycle spotting around ovulation or taking emergency contraception can also look like an early period. Keep tracking your dates so we can see your body's rhythm!";
     }
 
     // Vaginal Discharge and Cervical Fluid
@@ -4276,13 +4222,8 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('wet') ||
         q.contains('white discharge') ||
         q.contains('fluid')) {
-      return "Vaginal discharge changes naturally throughout your cycle to reflect hormone levels! 💧 Here is what each type typically signifies:\n\n"
-          "• 🥚 Clear & Stretchy (Raw egg-white): Peak fertile window! Estrogen surges right before ovulation, making fluid slippery to help sperm travel.\n"
-          "• 🥛 Creamy & Lotion-like: Common in the follicular phase and early luteal phase. Normal and non-fertile.\n"
-          "• 💧 Watery: High estrogen leading up to ovulation.\n"
-          "• 🩹 Sticky & Thick: Right after your period when estrogen is at its lowest.\n"
-          "• 🍂 Spotting / Brownish: Normal at the beginning or end of your period, or sometimes mild ovulation spotting.\n\n"
-          "⚠️ Check with a provider if discharge has a strong fishy odor, cottage-cheese texture, green/gray tint, or causes itching/burning.";
+      return "Vaginal discharge changes naturally throughout your cycle to reflect shifting hormones! 💧\n\n"
+          "Clear, stretchy fluid that looks like raw egg whites happens around ovulation and signals your most fertile days. Creamy, lotion-like discharge is common before and after ovulation. If you ever notice discharge with a strong fishy odor, cottage-cheese texture, green or gray tint, or if it causes itching or burning, be sure to check in with a doctor.";
     }
 
     // Itching, Burning, Odor & Infections (Yeast, BV, UTI)
@@ -4297,15 +4238,8 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('bacterial') ||
         q.contains('uti') ||
         q.contains('peeing hurt')) {
-      return "Vaginal and urinary discomfort should always be taken seriously! 🩺💕\n\n"
-          "Common possibilities:\n"
-          "• 🍞 Yeast Infection: Thick, white, odorless 'cottage cheese' discharge with intense itching or redness.\n"
-          "• 🐟 Bacterial Vaginosis (BV): Thin gray/white watery discharge with a distinct fishy odor, often stronger after sex.\n"
-          "• 🚽 UTI (Urinary Tract Infection): Burning during urination, constant urge to pee, cloudy urine.\n\n"
-          "Immediate Care:\n"
-          "• Wear breathable 100% cotton underwear.\n"
-          "• Do NOT douche or use scented feminine washes—they disrupt your natural vaginal pH (3.8–4.5).\n"
-          "• Please visit a clinic or gynecologist for a quick swab so you can receive the proper targeted treatment (antibiotic or antifungal)!";
+      return "Vaginal and urinary discomfort should always be taken care of promptly! 🩺💕\n\n"
+          "Itching with thick white discharge is often a yeast infection, while watery discharge with a distinct odor can be bacterial vaginosis. Burning while urinating is typically a urinary tract infection. Wear breathable cotton underwear, avoid scented washes or douches, and visit a clinic or your gynecologist for the right medication so you feel comfortable again quickly.";
     }
 
     // Mood Swings, PMS, PMDD, Anxiety, Crying
@@ -4319,28 +4253,16 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('anxious') ||
         q.contains('depress') ||
         q.contains('emotional')) {
-      return "What you're feeling is completely valid! 💛 In the second half of your cycle (the Luteal Phase), progesterone rises and then sharply drops before bleeding, causing a natural dip in serotonin.\n\n"
-          "How to nurture your mood right now:\n"
-          "• 🍠 Complex Carbohydrates: Sweet potatoes, oats, brown rice, and bananas help your brain synthesize serotonin naturally.\n"
-          "• 🌿 Magnesium & Vitamin B6: Help regulate neurotransmitters and stabilize mood swings.\n"
-          "• 🛋️ Lower Your Stimulation: Honor your body's request to slow down. Cancel optional high-stress plans and give yourself permission to rest.\n"
-          "• 💤 Protect Your Sleep: Restlessness is common right now—keep your bedroom cool and limit screens before bed.\n\n"
-          "You are not broken—your hormones are doing heavy lifting!";
+      return "What you are feeling is completely valid! 💛 In the second half of your cycle, progesterone rises and then drops before your period, which causes a natural dip in serotonin.\n\n"
+          "Give yourself permission to slow down and rest. Nourishing meals with complex carbohydrates like sweet potatoes, oats, and bananas help your brain produce serotonin naturally. You are not broken, your hormones are simply doing heavy lifting!";
     }
 
     // Ovulation & Fertile Window
     if (q.contains('ovulat') ||
         q.contains('fertile') ||
         q.contains('conception')) {
-      return "Here is what you need to know about ovulation and your fertile window! ✨\n\n"
-          "• The Fertile Window spans roughly 6 days: the 5 days leading up to ovulation plus ovulation day itself. Sperm can survive up to 5 days inside fertile cervical mucus!\n"
-          "• Ovulation typically occurs about 14 days before your next period begins (around Day 12–16 of an average 28-day cycle).\n"
-          "• Common Ovulation Signs:\n"
-          "  1. Clear, stretchy 'egg-white' cervical mucus\n"
-          "  2. Mild one-sided lower abdominal twinge (mittelschmerz)\n"
-          "  3. Increased libido and energy\n"
-          "  4. Slight dip in basal temperature followed by a sustained 0.3–0.5°C rise.\n\n"
-          "💡 If you're trying to conceive, having intercourse every 1–2 days during the fertile window gives the highest chance.";
+      return "Here is how your fertile window works! ✨\n\n"
+          "Your fertile window covers about 6 days, including the 5 days before ovulation plus ovulation day itself, because sperm can survive up to 5 days in fertile cervical fluid. Ovulation usually happens about 14 days before your next period begins. If you are trying to conceive, having intercourse every 1 or 2 days during this window offers the best chance!";
     }
 
     // Pregnancy Testing & Early Pregnancy Signs
@@ -4350,10 +4272,7 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('positive test') ||
         q.contains('negative test')) {
       return "Here is guidance on pregnancy testing and early symptoms: 🤰💕\n\n"
-          "• Best Time to Test: Test on the day of your expected period or 14 days after unprotected intercourse. Use first-morning urine, which has the highest hCG concentration.\n"
-          "• Early Signs: Tender swollen breasts, implantation spotting (1–2 days light pink/brown), heightened sense of smell, subtle cramping, and fatigue.\n"
-          "• Faint Lines: If taking a test within the valid timeframe (usually 3–5 minutes), even a faint second line indicates hCG detection (positive).\n"
-          "• If your test is negative but your period is still missing after a week, re-test with morning urine or consult your doctor.";
+          "The best time to test is on the day your period is expected, or 14 days after intercourse, using first morning urine which has the highest hCG concentration. Even a faint second line read within the 3 to 5 minute window counts as positive. If your test is negative but your period is still missing after a week, re-test with morning urine or consult your doctor.";
     }
 
     // Sex, Libido, and Intimacy
@@ -4364,10 +4283,8 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('arous') ||
         q.contains('horny') ||
         q.contains('period sex')) {
-      return "Libido naturally rises and falls throughout your cycle! ❤️\n\n"
-          "• Why libido peaks around ovulation: Estrogen and testosterone peak right before ovulation to biologically encourage conception. Many people also feel heightened sensitivity and natural lubrication.\n"
-          "• Luteal phase dips: As progesterone takes over, libido often softens into a desire for emotional closeness, cuddles, and relaxation.\n"
-          "• Period sex: Perfectly safe and normal if you and your partner are comfortable! Orgasms actually release oxytocin and endorphins that can relieve menstrual cramps.";
+      return "It is completely natural for your desire to ebb and flow throughout your cycle! ❤️\n\n"
+          "Libido often peaks around ovulation when estrogen and testosterone rise. During your luteal phase, desire often shifts toward emotional closeness and cozy relaxation. Period sex is also safe and normal if you and your partner are comfortable, and orgasms can actually help relieve menstrual cramps!";
     }
 
     // Unprotected Sex, Can I get pregnant on period, Plan B
@@ -4379,10 +4296,7 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('plan b') ||
         q.contains('morning after')) {
       return "Important information on conception risks and emergency contraception: 🛡️\n\n"
-          "• Can you get pregnant on your period? Yes, especially if you have shorter cycles (e.g. 21–24 days). Sperm can live up to 5 days, so sex late in your period could fertilize an early egg!\n"
-          "• Pull-out method: Pre-ejaculatory fluid can contain active sperm, making withdrawal less reliable (~78% effective in typical use).\n"
-          "• Emergency Contraception (Plan B / Levonorgestrel): Most effective when taken within 72 hours (up to 5 days) after unprotected sex. It works by delaying ovulation.\n"
-          "• Ella (Ulipristal): Available by prescription and effective up to 120 hours, including for higher BMIs.";
+          "It is possible to get pregnant even from sex during your period, especially if you have shorter cycles (like 21 to 24 days), because sperm can live up to 5 days. Emergency contraception like Plan B is most effective when taken within 72 hours, working by delaying ovulation so an egg is not fertilized.";
     }
 
     // Birth Control & Missed Pills
@@ -4393,10 +4307,7 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('implant') ||
         q.contains('contracept')) {
       return "Guidance on birth control and missed doses: 💊\n\n"
-          "• Missed 1 Combined Pill: Take it as soon as you remember, even if it means taking 2 pills in one day. You remain protected.\n"
-          "• Missed 2+ Pills: Take the most recent missed pill, leave the rest, and use barrier protection (condoms) for the next 7 days.\n"
-          "• Bleeding on Birth Control: The bleeding during the placebo week is a 'withdrawal bleed' from hormone pause, not a true biological period.\n"
-          "• IUD / Implant: Irregular spotting is very common in the first 3–6 months after insertion.";
+          "If you missed one combined pill, take it as soon as you remember, even if it means taking two pills in one day. You remain protected. If you missed two or more, take the most recent missed pill and use barrier protection like condoms for the next 7 days.";
     }
 
     // Bloating, Digestion, Water Retention
@@ -4407,14 +4318,8 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('gas') ||
         q.contains('stomach') ||
         q.contains('water weight')) {
-      return "Digestive changes are very closely tied to your cycle! 🥑\n\n"
-          "• Why it happens: Progesterone in the luteal phase acts as a smooth-muscle relaxant, which slows down intestinal transit and traps gas and fluid.\n"
-          "• On Day 1–2: Prostaglandins that cause uterine contractions can also reach the bowel, occasionally causing loose stools.\n\n"
-          "Tips to relieve bloating:\n"
-          "• 🍌 Potassium foods (avocados, bananas, spinach) counterbalance sodium retention.\n"
-          "• 🫖 Peppermint and fennel teas relax intestinal spasms.\n"
-          "• 💧 Drink plenty of room-temperature water.\n"
-          "• 🚫 Reduce carbonated drinks, excess sodium, and chewing gum.";
+      return "Feeling bloated or noticing digestion changes is very common! 🥑\n\n"
+          "Progesterone relaxes smooth muscles throughout your body, which can slow digestion and cause temporary bloating or water retention. Drinking warm peppermint or fennel tea, enjoying potassium foods like bananas and spinach, and drinking plenty of water helps your body flush excess fluids.";
     }
 
     // Food, Nutrition, Cravings
@@ -4428,9 +4333,7 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('sugar') ||
         q.contains('hungry')) {
       return "Nourishing your body with cycle-supportive foods makes a wonderful difference! 🥗🍎\n\n"
-          "• Iron Replenishment: During your period, replenish lost iron with lentils, dark leafy greens, pumpkin seeds, and citrus (vitamin C enhances iron absorption).\n"
-          "• Healthy Fats for Hormones: Avocados, olive oil, and walnuts provide the fatty acid building blocks your body needs for hormone synthesis.\n"
-          "• Craving Sweets? It's normal! Your metabolic rate actually rises by 100–300 calories in the luteal phase. Reach for dark chocolate (70%+ cacao for magnesium) or fruit with nut butter to keep blood sugar stable.";
+          "During your period, replenish lost iron with lentils, dark leafy greens, pumpkin seeds, and citrus. Cravings before your period are also completely normal because your metabolic rate rises slightly in the luteal phase. Dark chocolate with 70% or more cacao provides natural magnesium to keep your energy steady!";
     }
 
     // Exercise and Workouts
@@ -4441,11 +4344,8 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('sport') ||
         q.contains('fitness') ||
         q.contains('train')) {
-      return "Cycle syncing your workouts can dramatically boost your energy and prevent burnout! 🏃‍♀️✨\n\n"
-          "• Menstrual Phase (Days 1–5): Low hormones. Choose gentle walking, restorative yin yoga, or light stretching. Rest without guilt!\n"
-          "• Follicular Phase (Days 6–11): Rising estrogen! Great time for strength training, progressive overload, and high-intensity cardio.\n"
-          "• Ovulatory Phase (Days 12–16): Peak estrogen & testosterone. You have maximum strength, endurance, and social stamina. Great for HIIT and personal records.\n"
-          "• Luteal Phase (Days 17–28): Progesterone increases body temperature and catabolism. Shift toward pilates, moderate resistance, and incline walks.";
+      return "Cycle syncing your workouts can boost your energy and prevent burnout! 🏃‍♀️✨\n\n"
+          "During your period (Days 1 to 5), gentle walks, restorative yin yoga, and light stretching feel best. In your follicular and ovulatory phases, rising estrogen gives you higher stamina for strength training and cardio. During your luteal phase, pilates, moderate resistance, and walks keep you feeling strong without overtaxing your body.";
     }
 
     // Sleep, Fatigue, Exhaustion
@@ -4457,10 +4357,7 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('energy') ||
         q.contains('drowsy')) {
       return "Experiencing fatigue or restless sleep is very common around your period! 🌙💤\n\n"
-          "• The temperature factor: In your luteal phase, progesterone raises your basal body temperature by ~0.5°C, which can interrupt deep slow-wave sleep.\n"
-          "• Keep it cool: Try setting your bedroom between 18°C–20°C (65°F–68°F).\n"
-          "• Evening magnesium: Taking magnesium glycinate 30 minutes before bed helps calm the nervous system and relaxes muscles.\n"
-          "• Take a 20-minute afternoon nap if needed, and give yourself grace—your body is actively preparing or shedding the uterine lining!";
+          "In your luteal phase, progesterone raises your basal body temperature slightly, which can interrupt deep slow-wave sleep. Try keeping your bedroom between 18°C and 20°C (65°F to 68°F), taking magnesium glycinate before bed, and giving yourself permission to take a short afternoon nap if you need one.";
     }
 
     // Period Products, Swimming, Baths
@@ -4473,11 +4370,8 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('disc') ||
         q.contains('period underwear') ||
         q.contains('shower')) {
-      return "Everything you need to know about period products & water: 🛁🏊‍♀️\n\n"
-          "• Can I swim on my period? Yes, absolutely! Use a tampon or menstrual cup while swimming. Water pressure temporarily slows flow, but coughing or laughing can still cause leaks.\n"
-          "• Can I take a hot bath? Yes! Warm water actually relaxes pelvic muscles and reduces cramp intensity.\n"
-          "• Tampon Safety: Never wear a tampon for longer than 8 hours to avoid Toxic Shock Syndrome (TSS). Change every 4–6 hours on heavy days.\n"
-          "• Menstrual Cups & Discs: Medical-grade silicone options hold 2–3x more fluid than pads, can be worn up to 12 hours, and are eco-friendly!";
+      return "Everything you need to know about period products and water: 🛁🏊‍♀️\n\n"
+          "You can definitely swim on your period! A tampon or menstrual cup makes swimming easy and leak-free. Warm baths actually relax pelvic muscles and reduce cramp intensity. Just remember to change tampons every 4 to 6 hours on heavy days, and never wear one for longer than 8 hours.";
     }
 
     // PCOS & Endometriosis
@@ -4485,10 +4379,8 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('endometriosis') ||
         q.contains('cyst') ||
         q.contains('irregular period')) {
-      return "Understanding PCOS & Endometriosis: 🩺💕\n\n"
-          "• PCOS (Polycystic Ovary Syndrome): Often involves longer/irregular cycles, skipped periods, excess androgens (cystic acne, facial hair), and insulin resistance.\n"
-          "• Endometriosis: Tissue similar to the uterine lining grows outside the uterus, causing severe pelvic pain, heavy bleeding, painful bowel movements, or pain during intercourse.\n\n"
-          "💡 Chronic debilitating pain is NOT something you have to just endure. Tracking your symptoms here in Bloom gives your gynecologist actionable data to get you a clear diagnosis and treatment plan.";
+      return "Understanding PCOS and Endometriosis: 🩺💕\n\n"
+          "PCOS often involves irregular or skipped periods, excess androgens, and insulin sensitivity shifts. Endometriosis involves tissue similar to the uterine lining growing outside the uterus, causing severe pelvic pain. Debilitating pain is not something you have to just endure, and tracking your symptoms here gives your doctor actionable data to help you.";
     }
 
     // Teas, Herbs, Vitamins & Supplements
@@ -4498,13 +4390,8 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('herb') ||
         q.contains('magnesium') ||
         q.contains('iron')) {
-      return "Beneficial teas & supplements for cycle wellness: 🍵🌿\n\n"
-          "• Chamomile Tea: Contains glycine to ease uterine muscle spasms.\n"
-          "• Ginger Tea: Inhibits inflammatory prostaglandins to reduce cramps and nausea.\n"
-          "• Raspberry Leaf Tea: Known as a uterine tonic to tone pelvic muscles.\n"
-          "• Magnesium Glycinate: Eases cramps, headaches, and PMS anxiety.\n"
-          "• Vitamin B6: Helps synthesize serotonin and dopamine to steady mood.\n"
-          "• Iron + Vitamin C: Crucial to restore red blood cells lost through bleeding.";
+      return "Beneficial teas and supplements for cycle wellness: 🍵🌿\n\n"
+          "Chamomile tea relaxes muscle spasms, fresh ginger tea calms cramps and nausea, and raspberry leaf tea supports uterine tone. Magnesium glycinate eases cramps and headaches, vitamin B6 supports a steady mood, and iron replenishes red blood cells after bleeding.";
     }
 
     // Alcohol, Coffee, Caffeine
@@ -4516,9 +4403,7 @@ class _BloomHomeState extends State<BloomHome> {
         q.contains('water') ||
         q.contains('drink')) {
       return "How beverages affect your cycle: ☕🍷💧\n\n"
-          "• Coffee / Caffeine: Constricts blood vessels, which can worsen uterine cramping and increase breast tenderness. Try cutting back to 1 cup during your luteal phase.\n"
-          "• Alcohol: Dehydrates tissues and stresses the liver (which is responsible for metabolizing excess estrogen), often worsening PMS mood swings.\n"
-          "• Water & Electrolytes: Aim for 2–2.5 liters of water daily to reduce fluid retention and flush out excess sodium.";
+          "Coffee and caffeine constrict blood vessels, which can worsen uterine cramping and heighten breast tenderness, while alcohol can dehydrate tissues. Drinking 2 to 2.5 liters of water daily and enjoying herbal teas keeps you feeling refreshed and comfortable.";
     }
 
     // ==========================================
@@ -4529,16 +4414,13 @@ class _BloomHomeState extends State<BloomHome> {
     final nextP = estimate.nextPeriod;
     final nextPStr = nextP != null
         ? "Your next period is predicted around ${_monthName(nextP.month)} ${nextP.day}."
-        : "Be sure to log your period dates to keep your tracker up to date.";
+        : "Be sure to log your period start date so I can keep your tracker up to date.";
+    final nameStr = userName.isNotEmpty ? " $userName" : "";
 
-    return "Thank you for asking, $userName! 🌸\n\n"
-        "Regarding your question about **\"$query\"**:\n\n"
-        "Right now, you are in your **$phase**${day != null ? ' (Cycle Day $day)' : ''}. During this time, shifting estrogen and progesterone levels naturally influence your energy, pain sensitivity, body temperature, and mood.\n\n"
-        "✨ Gentle personalized guidance:\n"
-        "• $nextPStr\n"
-        "• Listen to your body: If you need rest, hydration, or warm nourishment, honor that signal without guilt.\n"
-        "• Track any shifts: You can log this in your Daily Log (+) so we can identify repeating patterns across your monthly cycles.\n\n"
-        "Feel free to ask me anything else about your symptoms, cramps, fertile days, or cycle care! 💕";
+    return "Thank you for asking$nameStr! 🌸\n\n"
+        "Right now, you are in your $phase${day != null ? ' on Day $day' : ''}. During this time, shifting estrogen and progesterone levels naturally influence your energy, physical comfort, body temperature, and mood.\n\n"
+        "$nextPStr Listen to your body today, whether you need rest, hydration, or warm nourishment. You can also log any new feelings with the '+' button on the Home screen.\n\n"
+        "Feel free to ask me anything else whenever you need support or reassurance! 💕";
   }
 
   Widget _profile() =>
@@ -5521,7 +5403,7 @@ class _BloomHomeState extends State<BloomHome> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Days between ovulation and next period (typically 12–16 days).',
+                          'Days between ovulation and next period (typically 12 to 16 days).',
                           style: TextStyle(fontSize: 11.5, color: BloomTheme.textSecondary),
                         ),
                         Slider(
@@ -6158,7 +6040,7 @@ class _BloomHomeState extends State<BloomHome> {
               ),
               (
                 'What should I do if my cycle is irregular?',
-                'Cycles naturally fluctuate by 2 to 4 days between months due to stress, illness, travel, or sleep changes. If your cycle regularly varies by more than 7–9 days or skips consecutive months, consulting your gynecologist is recommended.'
+                'Cycles naturally fluctuate by 2 to 4 days between months due to stress, illness, travel, or sleep changes. If your cycle regularly varies by more than 7 to 9 days or skips consecutive months, consulting your gynecologist is recommended.'
               ),
               (
                 'How does Partner Sharing work?',
