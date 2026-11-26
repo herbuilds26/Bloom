@@ -265,8 +265,9 @@ class _LilyPainter extends CustomPainter {
     double animationProgress,
   ) {
     final ease = open.clamp(0.0, 1.0);
-    // Smooth fade-in over the first 20% of its dedicated window
-    final petalAlpha = Curves.easeIn.transform((local / .20).clamp(0.0, 1.0));
+    // Opacity: ensure tepals are completely solid and opaque during display,
+    // only fading gently in at the very start of petal unfurling.
+    final petalAlpha = Curves.easeIn.transform((local / .15).clamp(0.0, 1.0));
     if (petalAlpha <= 0.0) return;
 
     // Natural botanical settling at the culmination of the bloom
@@ -311,26 +312,32 @@ class _LilyPainter extends CustomPainter {
       height: length,
     );
 
-    // Subtle petal depth under-layer (fast vector depth, zero GPU stall)
+    // Solid opaque petal backing so the stem/leaves behind are NEVER visible through the petals
     _paintFill
-      ..color = const Color(0xFF7E284F).withValues(alpha: 0.16 * petalAlpha * ease)
+      ..color = const Color(0xFFFDE8F0).withValues(alpha: petalAlpha)
       ..shader = null;
     canvas.drawPath(path, _paintFill);
 
-    // Rich botanical petal gradient:
-    // Lime throat -> creamy blush center -> vibrant rose -> deep velvet ruby tip
+    // Deep shadow under layer for rich 3D pop
+    _paintFill
+      ..color = const Color(0xFF8F1E54).withValues(alpha: 0.35 * petalAlpha * ease)
+      ..shader = null;
+    canvas.drawPath(path, _paintFill);
+
+    // Rich, vibrant, dark botanical lily gradient (100% solid, fully saturated):
+    // Chartreuse throat -> bright raspberry pink -> deep vivid magenta -> dark crimson ruby tip
     final colors = spec.inner
         ? [
-            const Color(0xFFDCEAB2).withValues(alpha: petalAlpha),
-            const Color(0xFFFFB2C9).withValues(alpha: petalAlpha),
-            const Color(0xFFEA578B).withValues(alpha: petalAlpha),
-            const Color(0xFFD03873).withValues(alpha: petalAlpha),
+            const Color(0xFFE2F4B8).withValues(alpha: petalAlpha),
+            const Color(0xFFFF5C98).withValues(alpha: petalAlpha),
+            const Color(0xFFD61864).withValues(alpha: petalAlpha),
+            const Color(0xFF9E0D44).withValues(alpha: petalAlpha),
           ]
         : [
-            const Color(0xFFCFE0A6).withValues(alpha: petalAlpha),
-            const Color(0xFFFFC9D8).withValues(alpha: petalAlpha),
-            const Color(0xFFF2749E).withValues(alpha: petalAlpha),
-            const Color(0xFFC8457B).withValues(alpha: petalAlpha),
+            const Color(0xFFD4E8A0).withValues(alpha: petalAlpha),
+            const Color(0xFFFF72A8).withValues(alpha: petalAlpha),
+            const Color(0xFFE02472).withValues(alpha: petalAlpha),
+            const Color(0xFFA8124C).withValues(alpha: petalAlpha),
           ];
 
     _paintFill
@@ -338,15 +345,15 @@ class _LilyPainter extends CustomPainter {
         begin: Alignment.bottomCenter,
         end: Alignment.topCenter,
         colors: colors,
-        stops: const [0.0, 0.28, 0.70, 1.0],
+        stops: const [0.0, 0.28, 0.68, 1.0],
       ).createShader(rect);
     canvas.drawPath(path, _paintFill);
     _paintFill.shader = null;
 
     // Botanical midrib / central vein: embossed ridge running along petal axis
     _paintStroke
-      ..color = const Color(0xFFB32A64).withValues(alpha: .56 * ease * petalAlpha)
-      ..strokeWidth = s * .006
+      ..color = const Color(0xFF7A0532).withValues(alpha: .75 * ease * petalAlpha)
+      ..strokeWidth = s * .007
       ..strokeCap = StrokeCap.round
       ..shader = null;
     final veinPath = Path()
@@ -355,10 +362,10 @@ class _LilyPainter extends CustomPainter {
           -s * .008, -length * .30, s * .012, -length * .60, 0, -length * .89);
     canvas.drawPath(veinPath, _paintStroke);
 
-    // Sunlight edge rim highlight
+    // Bright sunlight edge rim highlight
     _paintStroke
-      ..color = const Color(0xFFFFF7F9).withValues(alpha: .72 * ease * petalAlpha)
-      ..strokeWidth = s * .0075
+      ..color = const Color(0xFFFFF0F5).withValues(alpha: .85 * ease * petalAlpha)
+      ..strokeWidth = s * .008
       ..strokeCap = StrokeCap.round
       ..shader = null;
     final highlightPath = Path()
@@ -367,9 +374,9 @@ class _LilyPainter extends CustomPainter {
           -width * .35, -length * .53, -width * .18, -length * .78);
     canvas.drawPath(highlightPath, _paintStroke);
 
-    // Botanical nectar speckles (papillae) near the throat
+    // Deep dark crimson papillae / nectar freckles
     _paintFill
-      ..color = const Color(0xFFA11C55).withValues(alpha: .75 * ease * petalAlpha)
+      ..color = const Color(0xFF630225).withValues(alpha: .88 * ease * petalAlpha)
       ..shader = null;
     for (var i = 0; i < 8; i++) {
       final y = length * (.20 + (i % 4) * .065);
@@ -386,8 +393,8 @@ class _LilyPainter extends CustomPainter {
       if (i < 3) {
         _paintStroke
           ..color =
-              const Color(0xFFB5346D).withValues(alpha: .44 * ease * petalAlpha)
-          ..strokeWidth = s * .0045
+              const Color(0xFF8A0437).withValues(alpha: .65 * ease * petalAlpha)
+          ..strokeWidth = s * .005
           ..shader = null;
         canvas.drawLine(
           Offset(0, -y + s * .01),
