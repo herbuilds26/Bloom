@@ -2,7 +2,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 /// Six independently animated botanical lily tepals, drawn in hardware-accelerated
-/// vector paths, unfurling smoothly and sequentially ("petal-by-petal") from a closed bud.
+/// vector paths, unfurling smoothly and sequentially ("petal-by-petal"), culminating
+/// into the photorealistic master botanical Lily portrait.
 class SplashLily extends StatelessWidget {
   const SplashLily({super.key, required this.progress});
   final double progress;
@@ -13,9 +14,44 @@ class SplashLily extends StatelessWidget {
         final width = constraints.maxWidth.isFinite
             ? constraints.maxWidth.clamp(280.0, 360.0).toDouble()
             : 360.0;
-        return CustomPaint(
-          painter: _LilyPainter(progress.clamp(0.0, 1.0).toDouble()),
-          child: SizedBox(width: width, height: width * 1.08),
+        final height = width * 1.08;
+
+        // Smooth culmination: As the flower reaches full bloom (progress >= 0.84),
+        // it seamlessly settles into the high-resolution, photorealistic master
+        // botanical lily portrait, matching the user's original lily artwork.
+        final masterFade = Curves.easeOutCubic.transform(
+          ((progress - 0.84) / 0.16).clamp(0.0, 1.0).toDouble(),
+        );
+
+        return SizedBox(
+          width: width,
+          height: height,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              CustomPaint(
+                painter: _LilyPainter(progress.clamp(0.0, 1.0).toDouble()),
+                size: Size(width, height),
+              ),
+              if (masterFade > 0)
+                Positioned.fill(
+                  child: Opacity(
+                    opacity: masterFade,
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        top: height * 0.045,
+                        bottom: height * 0.035,
+                      ),
+                      child: Image.asset(
+                        'assets/images/bloom_lily_master.png',
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         );
       });
 }
@@ -314,13 +350,13 @@ class _LilyPainter extends CustomPainter {
 
     // Solid opaque petal backing so the stem/leaves behind are NEVER visible through the petals
     _paintFill
-      ..color = const Color(0xFFFDE8F0).withValues(alpha: petalAlpha)
+      ..color = const Color(0xFFFFFFFF)
       ..shader = null;
     canvas.drawPath(path, _paintFill);
 
     // Deep shadow under layer for rich 3D pop
     _paintFill
-      ..color = const Color(0xFF8F1E54).withValues(alpha: 0.35 * petalAlpha * ease)
+      ..color = const Color(0xFF8F1E54).withValues(alpha: 0.35 * ease)
       ..shader = null;
     canvas.drawPath(path, _paintFill);
 
@@ -328,16 +364,16 @@ class _LilyPainter extends CustomPainter {
     // Chartreuse throat -> bright raspberry pink -> deep vivid magenta -> dark crimson ruby tip
     final colors = spec.inner
         ? [
-            const Color(0xFFE2F4B8).withValues(alpha: petalAlpha),
-            const Color(0xFFFF5C98).withValues(alpha: petalAlpha),
-            const Color(0xFFD61864).withValues(alpha: petalAlpha),
-            const Color(0xFF9E0D44).withValues(alpha: petalAlpha),
+            const Color(0xFFE2F4B8),
+            const Color(0xFFFF4D94),
+            const Color(0xFFE01867),
+            const Color(0xFFA80846),
           ]
         : [
-            const Color(0xFFD4E8A0).withValues(alpha: petalAlpha),
-            const Color(0xFFFF72A8).withValues(alpha: petalAlpha),
-            const Color(0xFFE02472).withValues(alpha: petalAlpha),
-            const Color(0xFFA8124C).withValues(alpha: petalAlpha),
+            const Color(0xFFD4E8A0),
+            const Color(0xFFFF66A3),
+            const Color(0xFFEA1E75),
+            const Color(0xFFB50C4F),
           ];
 
     _paintFill

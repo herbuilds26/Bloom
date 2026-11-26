@@ -43,10 +43,22 @@ class BloomAssistantAvatar extends StatelessWidget {
       ),
       child: ClipOval(
         child: Center(
-          child: LivingLily(
-            size: size * 1.16,
-            showStem: false,
-            interactive: false,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              LivingLily(
+                size: size * 1.16,
+                showStem: false,
+                interactive: false,
+              ),
+              Image.asset(
+                'assets/images/bloom_lily_master.png',
+                width: size * 0.95,
+                height: size * 0.95,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+            ],
           ),
         ),
       ),
